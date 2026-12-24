@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Catatan Keuangan Harian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-6">
+  <div class="max-w-3xl mx-auto space-y-6">
+    
+    <!-- Header -->
+    <header class="text-center">
+      <h1 class="text-2xl font-bold text-slate-900">Catatan Keuangan Harian</h1>
+      <p class="text-sm text-slate-500">Pantau & rekap pemasukan serta pengeluaran dengan mudah</p>
+    </header>
+
+    <!-- Filter Periode Rekap -->
+    <div class="bg-white p-4 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <span class="text-sm font-semibold text-slate-700">Periode Rekap:</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setFilter('semua')" id="btnSemua" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white">Semua</button>
+        <button onclick="setFilter('hari')" id="btnHari" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-200 text-slate-700">Hari Ini</button>
+        <button onclick="setFilter('bulan')" id="btnBulan" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-200 text-slate-700">Per Bulan</button>
+        <input type="month" id="pilihBulan" onchange="setFilter('bulan')" class="hidden border rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+
+    <!-- Ringkasan Saldo & Jumlah Transaksi -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
+        <p class="text-xs font-medium text-slate-500 uppercase">Total Pemasukan</p>
+        <p id="totalPemasukan" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+        <p id="countPemasukan" class="text-xs text-slate-400 mt-1">0 transaksi</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-500">
+        <p class="text-xs font-medium text-slate-500 uppercase">Total Pengeluaran</p>
+        <p id="totalPengeluaran" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
+        <p id="countPengeluaran" class="text-xs text-slate-400 mt-1">0 transaksi</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
+        <p class="text-xs font-medium text-slate-500 uppercase">Selisih / Saldo</p>
+        <p id="saldoAkhir" class="text-xl font-bold text-blue-600 mt-1">Rp 0</p>
+        <p id="countTotal" class="text-xs text-slate-400 mt-1">Total 0 transaksi</p>
+      </div>
+    </div>
+
+    <!-- Rekap Per Kategori -->
+    <div class="bg-white p-5 rounded-xl shadow-sm">
+      <h2 class="text-base font-semibold mb-3">Rekap per Kategori</h2>
+      <div id="rekapKategori" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <p class="text-slate-400 text-xs">Belum ada data pada periode ini.</p>
+      </div>
+    </div>
+
+    <!-- Form Tambah Transaksi -->
+    <div class="bg-white p-5 rounded-xl shadow-sm">
+      <h2 class="text-lg font-semibold mb-4">Tambah Transaksi</h2>
+      <form id="formTransaksi" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Tanggal</label>
+          <input type="date" id="tanggal" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Jenis</label>
+          <select id="jenis" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="Pengeluaran">Pengeluaran</option>
+            <option value="Pemasukan">Pemasukan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Kategori</label>
+          <input type="text" id="kategori" placeholder="Contoh: Makan, Gaji, Transport" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Nominal (Rp)</label>
+          <input type="number" id="nominal" min="1" placeholder="Contoh: 25000" required class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Keterangan</label>
+          <input type="text" id="keterangan" placeholder="Catatan singkat (opsional)" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" id="btnSimpan" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition">
+            Simpan Transaksi
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="bg-white p-5 rounded-xl shadow-sm">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold">Riwayat Transaksi</h2>
+        <span id="loadingText" class="text-xs text-slate-400">Memuat data...</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b text-slate-500">
+              <th class="py-2 pr-3">Tanggal</th>
+              <th class="py-2 pr-3">Kategori & Keterangan</th>
+              <th class="py-2 pr-3 text-right">Nominal</th>
+              <th class="py-2 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let semuaData = [];
+    let filterAktif = 'semua';
+
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const currentMonthStr = todayStr.slice(0, 7);
+    document.getElementById('tanggal').value = todayStr;
+    document.getElementById('pilihBulan').value = currentMonthStr;
+
+    const formatRupiah = (angka) => {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+      }).format(angka);
+    };
+
+    function setFilter(mode) {
+      filterAktif = mode;
+      const inputBulan = document.getElementById('pilihBulan');
+      
+      ['btnSemua', 'btnHari', 'btnBulan'].forEach(id => {
+        document.getElementById(id).className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-200 text-slate-700';
+      });
+
+      if (mode === 'semua') {
+        document.getElementById('btnSemua').className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white';
+        inputBulan.classList.add('hidden');
+      } else if (mode === 'hari') {
+        document.getElementById('btnHari').className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white';
+        inputBulan.classList.add('hidden');
+      } else if (mode === 'bulan') {
+        document.getElementById('btnBulan').className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white';
+        inputBulan.classList.remove('hidden');
+      }
+
+      renderTampilan();
+    }
+
+    function renderTampilan() {
+      const bulanDipilih = document.getElementById('pilihBulan').value;
+
+      const dataTerfilter = semuaData.filter(item => {
+        if (filterAktif === 'hari') return item.tanggal === todayStr;
+        if (filterAktif === 'bulan') return item.tanggal.startsWith(bulanDipilih);
+        return true;
+      });
+
+      let totalMasuk = 0, countMasuk = 0;
+      let totalKeluar = 0, countKeluar = 0;
+      let rekapKat = {};
+
+      dataTerfilter.forEach(item => {
+        if (item.jenis === 'Pemasukan') {
+          totalMasuk += item.nominal;
+          countMasuk++;
+        } else {
+          totalKeluar += item.nominal;
+          countKeluar++;
+        }
+
+        const key = `${item.jenis}|${item.kategori}`;
+        if (!rekapKat[key]) {
+          rekapKat[key] = { jenis: item.jenis, kategori: item.kategori, total: 0, count: 0 };
+        }
+        rekapKat[key].total += item.nominal;
+        rekapKat[key].count++;
+      });
+
+      document.getElementById('totalPemasukan').textContent = formatRupiah(totalMasuk);
+      document.getElementById('countPemasukan').textContent = `${countMasuk} transaksi`;
+      document.getElementById('totalPengeluaran').textContent = formatRupiah(totalKeluar);
+      document.getElementById('countPengeluaran').textContent = `${countKeluar} transaksi`;
+      document.getElementById('saldoAkhir').textContent = formatRupiah(totalMasuk - totalKeluar);
+      document.getElementById('countTotal').textContent = `Total ${countMasuk + countKeluar} transaksi`;
+
+      const containerKat = document.getElementById('rekapKategori');
+      containerKat.innerHTML = '';
+      const keys = Object.keys(rekapKat);
+      if (keys.length === 0) {
+        containerKat.innerHTML = '<p class="text-slate-400 text-xs">Belum ada data pada periode ini.</p>';
+      } else {
+        Object.values(rekapKat).forEach(k => {
+          const isMasuk = k.jenis === 'Pemasukan';
+          const badge = isMasuk ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+          const div = document.createElement('div');
+          div.className = `flex justify-between items-center p-2.5 rounded-lg border ${badge}`;
+          div.innerHTML = `
+            <div>
+              <div class="font-medium">${k.kategori}</div>
+              <div class="text-xs opacity-75">${k.jenis} • ${k.count}x</div>
+            </div>
+            <div class="font-bold">${formatRupiah(k.total)}</div>
+          `;
+          containerKat.appendChild(div);
+        });
+      }
+
+      const tbody = document.getElementById('tabelBody');
+      tbody.innerHTML = '';
+      if (dataTerfilter.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada transaksi pada periode ini.</td></tr>';
+      } else {
+        dataTerfilter.forEach(item => {
+          const isMasuk = item.jenis === 'Pemasukan';
+          const warnaNominal = isMasuk ? 'text-emerald-600' : 'text-rose-600';
+          const tanda = isMasuk ? '+' : '-';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-3 pr-3 whitespace-nowrap text-slate-600">${item.tanggal}</td>
+            <td class="py-3 pr-3">
+              <div class="font-medium text-slate-800">${item.kategori}</div>
+              <div class="text-xs text-slate-500">${item.keterangan || '-'}</div>
+            </td>
+            <td class="py-3 pr-3 text-right font-semibold whitespace-nowrap ${warnaNominal}">
+              ${tanda} ${formatRupiah(item.nominal)}
+            </td>
+            <td class="py-3 text-center">
+              <button onclick="hapus(${item.rowIndex})" class="text-xs text-rose-500 hover:underline">Hapus</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('loadingText').textContent = '';
+    }
+
+    function muatData() {
+      document.getElementById('loadingText').textContent = 'Memuat data...';
+      google.script.run.withSuccessHandler(function(data) {
+        semuaData = data;
+        renderTampilan();
+      }).ambilData();
+    }
+
+    document.getElementById('formTransaksi').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const data = {
+        tanggal: document.getElementById('tanggal').value,
+        jenis: document.getElementById('jenis').value,
+        kategori: document.getElementById('kategori').value,
+        keterangan: document.getElementById('keterangan').value,
+        nominal: document.getElementById('nominal').value
+      };
+
+      google.script.run.withSuccessHandler(function(res) {
+        semuaData = res;
+        renderTampilan();
+        document.getElementById('kategori').value = '';
+        document.getElementById('nominal').value = '';
+        document.getElementById('keterangan').value = '';
+        btn.disabled = false;
+        btn.textContent = 'Simpan Transaksi';
+      }).tambahTransaksi(data);
+    });
+
+    function hapus(rowIndex) {
+      if (confirm('Yakin ingin menghapus transaksi ini?')) {
+        document.getElementById('loadingText').textContent = 'Menghapus...';
+        google.script.run.withSuccessHandler(function(res) {
+          semuaData = res;
+          renderTampilan();
+        }).hapusTransaksi(rowIndex);
+      }
+    }
+
+    muatData();
+  </script>
+</body>
+</html>
